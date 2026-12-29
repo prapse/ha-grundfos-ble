@@ -6,6 +6,8 @@ Notable changes, newest first. The format follows
 
 ## [Unreleased]
 
+## [0.7.0.1] - 2026-12-29
+
 Experimental ALPHA3 Model B extension (this fork only; see [docs/alpha3.md](docs/alpha3.md)).
 Verified on one pump: product 99371929, application software 99365052V01.00.06.00429,
 Bluetooth software 99365068V03.00.06.00001. Any other identity or firmware is refused.
@@ -487,6 +489,7 @@ Beta, for testing on real hardware before 0.2.0. Needs grundfos-ble 0.2.0.
   Bluetooth proxy. Read-only.
 
 [Unreleased]: https://github.com/83noit/ha-grundfos-ble/compare/v0.7.0...HEAD
+[0.7.0.1]: https://github.com/prapse/ha-grundfos-ble/releases/tag/v0.7.0.1
 [0.7.0]: https://github.com/83noit/ha-grundfos-ble/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/83noit/ha-grundfos-ble/compare/v0.6.0b3...v0.6.0
 [0.6.0b3]: https://github.com/83noit/ha-grundfos-ble/compare/v0.6.0b2...v0.6.0b3
