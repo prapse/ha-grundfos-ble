@@ -14,6 +14,7 @@ from homeassistant.components.number import (
 from homeassistant.const import (
     REVOLUTIONS_PER_MINUTE,
     EntityCategory,
+    Platform,
     UnitOfLength,
     UnitOfVolumeFlowRate,
 )
@@ -30,6 +31,7 @@ from grundfos_ble import (
     setpoint_wire,
 )
 
+from .alpha3_entities import alpha3_entities
 from .const import CAP_MAX_FLOW_LIMITER, CAP_MIN_FLOW_LIMITER, CAP_OPERATION
 from .control import SETPOINT_STEPS, mode_name
 from .coordinator import GrundfosConfigEntry, GrundfosCoordinator
@@ -103,6 +105,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Create the numbers the owner allows."""
+    if (own := alpha3_entities(Platform.NUMBER, entry.runtime_data)) is not None:
+        async_add_entities(own)
+        return
     coordinator = entry.runtime_data
     async_add_entities(
         GrundfosSetpoint(coordinator, description)

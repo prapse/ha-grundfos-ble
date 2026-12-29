@@ -13,6 +13,7 @@ from homeassistant.helpers import device_registry as dr
 
 from grundfos_ble import GRUNDFOS_SERVICE_UUID
 
+from .alpha3_live import OPT_ALPHA3_LIVE
 from .const import (
     CONF_CAPTURE,
     CONF_COLLECT_ONLY,
@@ -104,7 +105,8 @@ async def async_get_config_entry_diagnostics(
         }
         for device in bluetooth.async_scanner_devices_by_address(hass, address, connectable=False)
     ]
-    if entry.data.get(CONF_COLLECT_ONLY):
+    # The ALPHA3 extension has no GrundfosCoordinator either, whatever the entry was added for.
+    if entry.data.get(CONF_COLLECT_ONLY) or entry.options.get(OPT_ALPHA3_LIVE):
         info = bluetooth.async_last_service_info(hass, address, connectable=False)
         raw = None if info is None else info.service_data.get(GRUNDFOS_SERVICE_UUID)
         return {
@@ -113,6 +115,20 @@ async def async_get_config_entry_diagnostics(
                 "scanners_hearing_the_pump": scanners,
                 "advertisement": None if raw is None else raw.hex(" "),
             },
+            "alpha3_controls": _plain(
+                getattr(
+                    getattr(getattr(entry, "runtime_data", None), "controls", None),
+                    "report",
+                    None,
+                )
+            ),
+            "alpha3_probe": _plain(
+                getattr(
+                    getattr(getattr(entry, "runtime_data", None), "prober", None),
+                    "diagnostics_data",
+                    None,
+                )
+            ),
             "capture": capture,
         }
     coordinator = entry.runtime_data

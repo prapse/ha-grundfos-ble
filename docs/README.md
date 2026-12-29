@@ -8,4 +8,6 @@ Start with the [README](../README.md): what you need, installing, pairing and th
 - [When several proxies hear the pump](several-proxies.md): what to do about frequent failed
   readings.
 - [Troubleshooting](troubleshooting.md): messages, repair notices, diagnostics and debug logs.
+- [Experimental ALPHA3 Model B support](alpha3.md): sensors and control for one exact pump and
+  firmware; only in this fork.
 - [Asking for a new pump](new-pump.md): record a pump that isn't supported yet.

@@ -56,6 +56,7 @@ from grundfos_ble import (
     remove_bluez_bond,
 )
 
+from .alpha3_live import OPT_ALPHA3_LIVE, Alpha3Coordinator, is_target_entry
 from .const import (
     CAP_AUTONIGHT,
     CAP_MAX_FLOW_LIMITER,
@@ -377,7 +378,7 @@ class GrundfosConfigFlow(ConfigFlow, domain=DOMAIN):
 
         Polling of this pump, and of others within reach of the same radios, is held off.
         """
-        coordinator: GrundfosCoordinator | None = None
+        coordinator: GrundfosCoordinator | Alpha3Coordinator | None = None
         try:
             # A data-collection entry loads without a coordinator: there is no polling to hold.
             if self._entry is not None and self._entry.state is ConfigEntryState.LOADED:
@@ -387,6 +388,10 @@ class GrundfosConfigFlow(ConfigFlow, domain=DOMAIN):
                     coordinator.pause_polling()
                     if not await coordinator.async_wait_idle():
                         return PairOutcome(error="pump_busy")
+                elif isinstance(runtime, Alpha3Coordinator):
+                    coordinator = runtime
+                    coordinator.pause_polling()
+                    await coordinator.async_wait_idle()
             with async_get_radio(self.hass).pairing(reach_of(self.hass, address)):
                 return await self._async_wait_and_pair(address)
         except Exception:
@@ -627,6 +632,9 @@ class GrundfosConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
 
+ALPHA3_OPTIONS = (OPT_ALPHA3_LIVE, "alpha3_controls", "alpha3_probe")
+
+
 class GrundfosOptionsFlow(OptionsFlowWithReload):
     """Poll interval, and what Home Assistant may change on the pump (nothing by default)."""
 
@@ -638,7 +646,7 @@ class GrundfosOptionsFlow(OptionsFlowWithReload):
     def _may_offer_control(self) -> bool:
         """Offer control for a pump this release writes to, or one still to be identified."""
         data = self.config_entry.data
-        if data.get(CONF_COLLECT_ONLY):
+        if data.get(CONF_COLLECT_ONLY) or self.config_entry.options.get(OPT_ALPHA3_LIVE):
             return False
         family, type_ = data.get(CONF_FAMILY), data.get(CONF_TYPE)
         if family is None or type_ is None:
@@ -653,7 +661,9 @@ class GrundfosOptionsFlow(OptionsFlowWithReload):
         if user_input is not None:
             if not user_input.get(OPT_ALLOW_CONTROL):
                 return self.async_create_entry(
-                    data={OPT_SCAN_INTERVAL: user_input[OPT_SCAN_INTERVAL]}
+                    data={
+                        key: value for key, value in user_input.items() if key != OPT_ALLOW_CONTROL
+                    }
                 )
             error = await self._async_read_facts()
             if error is None:
@@ -679,6 +689,11 @@ class GrundfosOptionsFlow(OptionsFlowWithReload):
             fields[probatio.Required(OPT_ALLOW_CONTROL, default=allowed)] = (
                 selector.BooleanSelector()
             )
+        if is_target_entry(self.config_entry):
+            for option in ALPHA3_OPTIONS:
+                fields[probatio.Optional(option, default=bool(current.get(option)))] = (
+                    selector.BooleanSelector()
+                )
         return self.async_show_form(
             step_id="init", data_schema=probatio.Schema(fields), errors=errors
         )

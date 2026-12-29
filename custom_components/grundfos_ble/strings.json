@@ -62,11 +62,17 @@
         "title": "Polling and control",
         "data": {
           "scan_interval": "Seconds between readings",
-          "allow_control": "Allow control"
+          "allow_control": "Allow control",
+          "alpha3_live": "Experimental ALPHA3 read-only sensors (fixed 60 seconds)",
+          "alpha3_controls": "Enable experimental ALPHA3 AUTOADAPT control",
+          "alpha3_probe": "Enable read-only ALPHA3 object probe button"
         },
         "data_description": {
           "scan_interval": "Each reading opens a short Bluetooth connection, usually a few seconds long. While Home Assistant is connected the Grundfos GO app cannot connect.",
-          "allow_control": "Lets Home Assistant change this pump. You choose what on the next screens; nothing is changed by turning this on. The pump has to be powered and in range now, because its own limits are read first. Turning it off removes the controls and forgets the choices below it."
+          "allow_control": "Lets Home Assistant change this pump. You choose what on the next screens; nothing is changed by turning this on. The pump has to be powered and in range now, because its own limits are read first. Turning it off removes the controls and forgets the choices below it.",
+          "alpha3_live": "Only for the locally verified ALPHA3 Model B and firmware. Uses the existing bond; no pump settings are written. Disconnect GO Remote. The interval above applies to other pump profiles.",
+          "alpha3_controls": "Allows explicit changes between the AUTOADAPT modes radiator (13), underfloor (14) and combined (15) and, experimentally, constant pressure with its own stored setpoint; every other change goes via underfloor. Requires ALPHA3 sensors. No automatic changes. A failed operation stays locked across restart; check the pump and use the read-only acknowledgement button.",
+          "alpha3_probe": "Adds a diagnostic button that reads a fixed list of candidate objects once per press (GET only, nothing is written). Requires ALPHA3 sensors. Raw replies are kept in the integration diagnostics for development."
         }
       },
       "control": {
@@ -388,6 +394,9 @@
       },
       "min_flow_limiter": {
         "name": "Minimum flow limiter"
+      },
+      "alpha3_night_setback": {
+        "name": "Automatic night setback"
       }
     },
     "number": {
@@ -408,6 +417,9 @@
       },
       "constant_flow_setpoint": {
         "name": "Constant flow setpoint"
+      },
+      "alpha3_cp_setpoint": {
+        "name": "Constant pressure setpoint"
       }
     },
     "select": {
@@ -423,6 +435,17 @@
           "autoadapt_combined": "AUTOADAPT combined",
           "temperature_range": "Temperature range"
         }
+      },
+      "alpha3_mode": {
+        "name": "Control mode",
+        "state": {
+          "constant_pressure": "Constant pressure",
+          "proportional_pressure": "Proportional pressure",
+          "constant_curve": "Constant curve",
+          "radiator_autoadapt": "Radiator AUTOADAPT",
+          "underfloor_autoadapt": "Underfloor AUTOADAPT",
+          "combined_autoadapt": "Radiator and underfloor AUTOADAPT"
+        }
       }
     },
     "button": {
@@ -431,6 +454,12 @@
       },
       "stop": {
         "name": "Stop"
+      },
+      "alpha3_acknowledge": {
+        "name": "Check pump state and acknowledge control lock"
+      },
+      "alpha3_probe": {
+        "name": "Read candidate objects (diagnostic)"
       }
     }
   },

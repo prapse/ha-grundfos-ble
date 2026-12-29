@@ -7,6 +7,11 @@
 [![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/default)
 [![License: MIT](https://img.shields.io/github/license/83noit/ha-grundfos-ble)](LICENSE)
 
+> **This is an experimental fork** of [83noit/ha-grundfos-ble](https://github.com/83noit/ha-grundfos-ble).
+> It adds an opt-in extension that can **write to one exact ALPHA3 Model B pump**. Read
+> [docs/alpha3.md](docs/alpha3.md) before enabling it. Without its options the integration behaves
+> like upstream.
+
 Watch a **Grundfos ALPHA2 GO**, **ALPHA HWR** or **ALPHA3** circulator pump from Home
 Assistant, over Bluetooth LE. Local, no cloud, no account. It talks to the pump directly, in the pump's own
 language (GENIbus).

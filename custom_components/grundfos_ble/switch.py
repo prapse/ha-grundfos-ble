@@ -7,12 +7,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from grundfos_ble import GrundfosPump, WriteResult
 
+from .alpha3_entities import alpha3_entities
 from .const import CAP_AUTONIGHT, CAP_MAX_FLOW_LIMITER, CAP_MIN_FLOW_LIMITER
 from .coordinator import GrundfosConfigEntry, GrundfosCoordinator
 from .entity import GrundfosEntity, supported
@@ -68,6 +69,9 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Create the switches the owner allows."""
+    if (own := alpha3_entities(Platform.SWITCH, entry.runtime_data)) is not None:
+        async_add_entities(own)
+        return
     coordinator = entry.runtime_data
     async_add_entities(
         GrundfosSwitch(coordinator, description)
